@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdaptiQ — Mobile App Interactive Trial</title>
+  <!-- AdaptiQ Exact 3D Ribbon Q SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='15' y1='15' x2='75' y2='95' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230B3B60'/%3E%3Cstop offset='50%25' stop-color='%23115E8C'/%3E%3Cstop offset='100%25' stop-color='%230284C7'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='45' y1='95' x2='105' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%230369A1'/%3E%3Cstop offset='50%25' stop-color='%230EA5E9'/%3E%3Cstop offset='100%25' stop-color='%2338BDF8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='%23EBF5FF'/%3E%3Cpath d='M55 18C32 18 16 35 16 58s16 40 39 40c10 0 19-3 26-9l-8-10c-5 4-11 6-18 6-15 0-26-11-26-27s11-27 26-27c9 0 17 4 22 11l10-9C79 23 68 18 55 18z' fill='url(%23g1)'/%3E%3Crect x='33' y='62' width='10' height='16' rx='3' fill='%2338BDF8'/%3E%3Crect x='46' y='52' width='10' height='26' rx='3' fill='%230EA5E9'/%3E%3Crect x='59' y='40' width='10' height='38' rx='3' fill='%230284C7'/%3E%3Cpath d='M58 84l16 15 24-24' fill='none' stroke='url(%23g2)' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M71 53L91 29m-13-1l14-1-1 14' fill='none' stroke='%230EA5E9' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbar inside phone viewport while keeping scroll functional */
+    .phone-scroll::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+    .phone-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth screen & card entrance animations */
+    @keyframes screenSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes drawerSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseDelta {
+      0% { transform: scale(0.92); opacity: 0; }
+      50% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-screen {
+      animation: screenSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-drawer {
+      animation: drawerSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-delta {
+      animation: pulseDelta 0.35s ease-out forwards;
+    }
+
+    /* Theme CSS Variables — Default: Crisp Sky Blue Light Theme */
+    .app-theme-sky {
+      --bg-canvas: #E0F2FE;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #F0F9FF;
+      --bg-accent: #BAE6FD;
+      --primary: #0284C7;
+      --primary-dark: #0369A1;
+      --text-primary: #0C4A6E;
+      --text-secondary: #0369A1;
+      --text-muted: #475569;
+      --border-color: #BAE6FD;
+      --tier-bg: #E0F2FE;
+      --tier-text: #0369A1;
+      --streak-bg: #FEF3C7;
+      --streak-border: #FDE68A;
+      --streak-text: #D97706;
+      --tutor-bg: #F0F9FF;
+      --tutor-border: #38BDF8;
+      --tutor-header: #0369A1;
+      --tutor-tip: #0C4A6E;
+      --weak-bg: #FFF1F2;
+      --weak-border: #FDA4AF;
+      --weak-title: #BE123C;
+      --weak-text: #881337;
+      --weak-btn: #E11D48;
+      --home-btn-bg: #0284C7;
+    }
+
+    /* Dark Mode Palette */
+    .app-theme-dark {
+      --bg-canvas: #0B1120;
+      --bg-surface: #1E293B;
+      --bg-muted: #334155;
+      --bg-accent: #172554;
+      --primary: #3B82F6;
+      --primary-dark: #1D4ED8;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #94A3B8;
+      --border-color: #334155;
+      --tier-bg: #064E3B;
+      --tier-text: #34D399;
+      --streak-bg: #1E293B;
+      --streak-border: #334155;
+      --streak-text: #FBBF24;
+      --tutor-bg: #172554;
+      --tutor-border: #2563EB;
+      --tutor-header: #93C5FD;
+      --tutor-tip: #E2E8F0;
+      --weak-bg: #31102F;
+      --weak-border: #BE185D;
+      --weak-title: #F472B6;
+      --weak-text: #FCE7F3;
+      --weak-btn: #DB2777;
+      --home-btn-bg: #334155;
+    }
+  </style>
+</head>
+<body class="app-theme-sky min-h-screen flex flex-col transition-colors duration-300 selection:bg-sky-200 selection:text-sky-950" style="background-color: var(--bg-canvas); color: var(--text-primary);">
+
+  <!-- =================================================================== -->
+  <!-- FULL-BLEED RESPONSIVE WEB APPLICATION HEADER                        -->
+  <!-- =================================================================== -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur-md transition-colors duration-300"
+    style="background-color: var(--bg-surface); border-color: var(--border-color);">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Sub-screen Back Button -->
+      <div class="flex items-center gap-3">
+        <button id="nav-back-btn" onclick="handleBackNav()" class="hidden items-center gap-1 text-xs sm:text-sm font-extrabold py-1.5 px-3 rounded-xl border active:scale-95 transition cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left cursor-pointer group">
+          <!-- Exact 3D Layered Ribbon Q + Bar Chart + Upward Arrow & Checkmark Tail -->
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-gradient-to-b from-[#F4FAFF] to-[#E1F0FF] border border-sky-200/90 shadow-xs transition-transform group-hover:scale-105 shrink-0">
+            <svg class="w-9 h-9" viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AdaptiQ Logo">
+              <defs>
+                <!-- Deep Navy to Ocean Blue 3D Ribbon Shading -->
+                <linearGradient id="qRibbonLeft" x1="20" y1="22" x2="62" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B3B60" />
+                  <stop offset="48%" stop-color="#0E4F7A" />
+                  <stop offset="100%" stop-color="#13689E" />
+                </linearGradient>
+                <linearGradient id="qRibbonTop" x1="34" y1="18" x2="92" y2="45" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#155E8E" />
+                  <stop offset="50%" stop-color="#0A3A5E" />
+                  <stop offset="100%" stop-color="#0284C7" />
+                </linearGradient>
+                <!-- Cyan-Blue Sweeping Lower Ribbon & Checkmark Tail -->
+                <linearGradient id="qRibbonSweep" x1="48" y1="98" x2="108" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B4F7C" />
+                  <stop offset="45%" stop-color="#0EA5E9" />
+                  <stop offset="100%" stop-color="#38BDF8" />
+                </linearGradient>
+                <linearGradient id="qCheckTail" x1="66" y1="86" x2="106" y2="78" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#093B62" />
+                  <stop offset="55%" stop-color="#0284C7" />
+                  <stop offset="100%" stop-color="#38BDF8" />
+                </linearGradient>
+                <!-- Glowing Sky Blue Bars & Arrow -->
+                <linearGradient id="qChartFill" x1="36" y1="84" x2="96" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="55%" stop-color="#0EA5E9" />
+                  <stop offset="100%" stop-color="#0284C7" />
+                </linearGradient>
+                <filter id="qSoftShadow" x="8" y="10" width="114" height="114" filterUnits="userSpaceOnUse">
+                  <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0C4A6E" flood-opacity="0.18" />
+                </filter>
+              </defs>
+
+              <g filter="url(#qSoftShadow)">
+                <!-- Back/Top Arch of 3D Ribbon Q -->
+                <path d="M32 39C39 27 51 20 65 20C78 20 89 26 96 36L84 44C79 37 72 33 64 33C54 33 46 38 41 46L32 39Z" fill="url(#qRibbonTop)" />
+
+                <!-- Left Curved Ribbon Fold -->
+                <path d="M35 34C24 43 19 56 20 70C22 88 37 103 57 104C65 104 72 102 78 98L69 87C65 89 61 90 56 90C43 90 34 80 33 67C32 56 36 46 44 40L35 34Z" fill="url(#qRibbonLeft)" />
+
+                <!-- 3 Ascending Rounded Growth Bars Inside Q -->
+                <path d="M38 72C38 69.8 39.8 68 42 68H46C48.2 68 50 69.8 50 72V82C45.5 80.5 41.5 78 38 74.5V72Z" fill="url(#qChartFill)" />
+                <path d="M53 61C53 58.8 54.8 57 57 57H61C63.2 57 65 58.8 65 61V84.5C61 85 57 84.8 53 84V61Z" fill="url(#qChartFill)" />
+                <path d="M68 48C68 45.8 69.8 44 72 44H76C78.2 44 80 45.8 80 48V79.5C76 82 72 83.5 68 84.2V48Z" fill="url(#qChartFill)" />
+
+                <!-- Upward Arrow Breaking Out Top-Right -->
+                <path d="M77 61L95 37" stroke="url(#qChartFill)" stroke-width="8.5" stroke-linecap="round" />
+                <path d="M84 34L98.5 32.5L97 47Z" fill="#0EA5E9" stroke="#0EA5E9" stroke-width="2" stroke-linejoin="round" />
+
+                <!-- Sparkle Burst Lines Around Arrowhead -->
+                <line x1="97" y1="18" x2="97" y2="23" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="108" y1="22" x2="104" y2="26" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="112" y1="33" x2="107" y2="33" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="108" y1="44" x2="104" y2="40" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+                <line x1="86" y1="22" x2="90" y2="26" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+
+                <!-- Checkmark Tail Extending Lower Right -->
+                <path d="M69 89L82 102L103 80" stroke="url(#qCheckTail)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Sweeping Cyan Front Ribbon Wrapping Across Lower Right -->
+                <path d="M52 103C66 105 81 98 92 84C99 74 102 62 100 50L88 55C89 64 86 73 80 80C71 90 59 94 46 92L52 103Z" fill="url(#qRibbonSweep)" />
+              </g>
+            </svg>
+          </div>
+          <div>
+            <span class="text-lg sm:text-xl font-black tracking-tight block leading-none" style="color: var(--text-primary);">Adapti<span style="color: var(--primary);">Q</span></span>
+            <span id="nav-subtitle" class="text-[11px] font-semibold block mt-0.5" style="color: var(--text-secondary);">Adaptive Learning Engine</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right Controls: Streak, Theme Toggle & Reset -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Optional Gemini API Key Button -->
+        <button onclick="openApiModal()" id="header-api-btn"
+          class="px-3 py-1.5 rounded-full text-xs font-extrabold border flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-sky-500"></span>
+          <span id="api-status-label">AI Shubh</span>
+        </button>
+
+        <!-- Student Name Chip (Click to edit name) -->
+        <button onclick="openNameModal()" id="header-user-btn" title="Edit your student name"
+          class="px-3 py-1.5 rounded-full text-xs font-extrabold border flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);">
+          <span>👤</span>
+          <span id="header-user-name" class="max-w-[90px] truncate">Student</span>
+        </button>
+
+        <!-- Streak Badge -->
+        <div class="px-3 py-1.5 rounded-full text-xs font-extrabold border flex items-center gap-1"
+          style="background-color: var(--streak-bg); border-color: var(--streak-border); color: var(--streak-text);">
+          <span>🔥</span>
+          <span id="home-streak">4</span><span>d</span>
+        </div>
+
+        <!-- Theme Toggle Pill -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn"
+          class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs active:scale-95 transition-transform cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);">
+          🌙 Dark
+        </button>
+
+        <!-- Infinite Custom Background Color Picker -->
+        <div class="relative flex items-center">
+          <button onclick="toggleBgPickerPopover()" id="bg-picker-btn" title="Choose any custom background color"
+            class="px-3 py-1.5 rounded-full text-xs font-extrabold border shadow-2xs flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+            style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);">
+            <span id="bg-color-swatch" class="w-3.5 h-3.5 rounded-full border border-slate-400/50 inline-block" style="background-color: #E0F2FE;"></span>
+            <span class="hidden sm:inline">BG Color</span>
+          </button>
+
+          <!-- Custom Color Wheel & Presets Popover -->
+          <div id="bg-picker-popover" class="hidden absolute right-0 top-11 z-40 w-64 rounded-2xl p-4 border shadow-xl space-y-3 animate-drawer"
+            style="background-color: var(--bg-surface); border-color: var(--border-color);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase tracking-wider" style="color: var(--text-primary);">Custom Background</span>
+              <button onclick="toggleBgPickerPopover()" class="text-xs font-bold px-1.5 py-0.5 rounded-lg cursor-pointer" style="color: var(--text-muted);">✕</button>
+            </div>
+
+            <!-- Infinite Color Wheel Input -->
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer"
+              style="background-color: var(--bg-muted); border-color: var(--border-color);">
+              <span class="text-xs font-bold" style="color: var(--text-primary);">Pick Any Color</span>
+              <input type="color" id="infinite-bg-input" value="#E0F2FE" oninput="setCustomBgColor(this.value)"
+                class="w-9 h-7 rounded-lg border-0 bg-transparent cursor-pointer" />
+            </label>
+
+            <!-- Quick Swatch Shortcuts -->
+            <div class="grid grid-cols-6 gap-1.5">
+              <button type="button" onclick="setCustomBgColor('#E0F2FE')" title="Sky Blue" class="h-6 rounded-lg border border-slate-300 cursor-pointer" style="background:#E0F2FE"></button>
+              <button type="button" onclick="setCustomBgColor('#DCFCE7')" title="Mint" class="h-6 rounded-lg border border-slate-300 cursor-pointer" style="background:#DCFCE7"></button>
+              <button type="button" onclick="setCustomBgColor('#FEF3C7')" title="Warm Cream" class="h-6 rounded-lg border border-slate-300 cursor-pointer" style="background:#FEF3C7"></button>
+              <button type="button" onclick="setCustomBgColor('#F3E8FF')" title="Soft Lavender" class="h-6 rounded-lg border border-slate-300 cursor-pointer" style="background:#F3E8FF"></button>
+              <button type="button" onclick="setCustomBgColor('#FFE4E6')" title="Rose" class="h-6 rounded-lg border border-slate-300 cursor-pointer" style="background:#FFE4E6"></button>
+              <button type="button" onclick="setCustomBgColor('#0F172A')" title="Midnight" class="h-6 rounded-lg border border-slate-500 cursor-pointer" style="background:#0F172A"></button>
+            </div>
+
+            <button type="button" onclick="resetCustomBgColor()"
+              class="w-full py-2 rounded-xl text-[11px] font-extrabold border cursor-pointer"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-secondary);">
+              Reset to Theme Default
+            </button>
+          </div>
+        </div>
+
+        <!-- Reset Progress -->
+        <button onclick="resetDemoProfile()" title="Reset rating & progress"
+          class="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs font-bold border opacity-80 hover:opacity-100 transition cursor-pointer"
+          style="background-color: var(--bg-surface); border-color: var(--border-color); color: var(--text-muted);">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- STUDENT NAME ONBOARDING / EDIT MODAL                                -->
+  <!-- =================================================================== -->
+  <div id="name-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs">
+    <form onsubmit="handleNameSubmit(event)" class="w-full max-w-md rounded-3xl p-6 sm:p-8 border shadow-2xl space-y-5 animate-drawer"
+      style="background-color: var(--bg-surface); border-color: var(--border-color);">
+      <div class="flex items-center gap-3.5">
+        <div class="w-14 h-14 p-1.5 rounded-2xl flex items-center justify-center bg-gradient-to-b from-[#F4FAFF] to-[#E1F0FF] border border-sky-200 shadow-xs shrink-0">
+          <svg class="w-11 h-11" viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 39C39 27 51 20 65 20C78 20 89 26 96 36L84 44C79 37 72 33 64 33C54 33 46 38 41 46L32 39Z" fill="#0E4F7A" />
+            <path d="M35 34C24 43 19 56 20 70C22 88 37 103 57 104C65 104 72 102 78 98L69 87C65 89 61 90 56 90C43 90 34 80 33 67C32 56 36 46 44 40L35 34Z" fill="#0B3B60" />
+            <path d="M38 72C38 69.8 39.8 68 42 68H46C48.2 68 50 69.8 50 72V82C45.5 80.5 41.5 78 38 74.5V72Z" fill="#38BDF8" />
+            <path d="M53 61C53 58.8 54.8 57 57 57H61C63.2 57 65 58.8 65 61V84.5C61 85 57 84.8 53 84V61Z" fill="#0EA5E9" />
+            <path d="M68 48C68 45.8 69.8 44 72 44H76C78.2 44 80 45.8 80 48V79.5C76 82 72 83.5 68 84.2V48Z" fill="#0284C7" />
+            <path d="M77 61L95 37" stroke="#0EA5E9" stroke-width="8.5" stroke-linecap="round" />
+            <path d="M84 34L98.5 32.5L97 47Z" fill="#0EA5E9" stroke="#0EA5E9" stroke-width="2" stroke-linejoin="round" />
+            <line x1="97" y1="18" x2="97" y2="23" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="108" y1="22" x2="104" y2="26" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="112" y1="33" x2="107" y2="33" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="108" y1="44" x2="104" y2="40" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="86" y1="22" x2="90" y2="26" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M69 89L82 102L103 80" stroke="#0284C7" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M52 103C66 105 81 98 92 84C99 74 102 62 100 50L88 55C89 64 86 73 80 80C71 90 59 94 46 92L52 103Z" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="name-modal-title" class="text-lg sm:text-xl font-black" style="color: var(--text-primary);">
+            Welcome to AdaptiQ!
+          </h3>
+          <p class="text-xs sm:text-sm font-medium" style="color: var(--text-secondary);">
+            Enter your name to personalize your quiz &amp; final result card.
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="student-name-input" class="block text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-primary);">
+          Your Full Name
+        </label>
+        <input type="text" id="student-name-input" required maxlength="36"
+          placeholder="e.g., Aarav Sharma, Priya, Rahul..."
+          class="w-full px-4 py-3.5 rounded-xl text-sm sm:text-base font-bold border focus:outline-none"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);" />
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-1">
+        <button type="button" id="name-modal-cancel-btn" onclick="closeNameModal()"
+          class="hidden px-4 py-3 rounded-xl text-xs font-extrabold border cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-secondary);">
+          Cancel
+        </button>
+        <button type="submit"
+          class="w-full sm:w-auto px-6 py-3 rounded-xl text-white font-extrabold text-sm shadow-sm active:scale-95 transition cursor-pointer"
+          style="background-color: var(--primary);">
+          Continue to AdaptiQ →
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- OPTIONAL GEMINI API KEY MODAL FOR LIVE AI SHUBH                     -->
+  <!-- =================================================================== -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl p-6 sm:p-7 border shadow-xl space-y-4 animate-drawer"
+      style="background-color: var(--bg-surface); border-color: var(--border-color);">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-sm"
+            style="background-color: var(--primary);">
+            S
+          </div>
+          <div>
+            <h3 class="text-base font-black" style="color: var(--text-primary);">AI Shubh Engine Settings</h3>
+            <p class="text-xs font-medium" style="color: var(--text-secondary);">Built-in solver + optional live Gemini API</p>
+          </div>
+        </div>
+        <button onclick="closeApiModal()" class="w-8 h-8 rounded-xl flex items-center justify-center font-bold border cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-muted);">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-muted);">
+        <strong>AI Shubh</strong> works out of the box using a built-in step-by-step problem solver. To power AI Shubh with live <strong>Gemini 2.5 Flash</strong> responses for open-ended questions, paste your Gemini API key below (stored locally in your browser):
+      </p>
+
+      <div class="space-y-2">
+        <label for="gemini-key-input" class="block text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-primary);">
+          Gemini API Key (Optional)
+        </label>
+        <input type="password" id="gemini-key-input" placeholder="AIzaSy..."
+          class="w-full px-4 py-3 rounded-xl text-sm font-medium border focus:outline-none"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);" />
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="clearGeminiKey()"
+          class="px-4 py-2.5 rounded-xl text-xs font-extrabold border cursor-pointer"
+          style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-secondary);">
+          Use Built-in Mode
+        </button>
+        <button onclick="saveGeminiKey()"
+          class="px-5 py-2.5 rounded-xl text-xs font-extrabold text-white cursor-pointer"
+          style="background-color: var(--primary);">
+          Save & Activate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MAIN FULL-SCREEN CONTENT CONTAINER                                  -->
+  <!-- =================================================================== -->
+  <main id="screen-viewport" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- =============================================================== -->
+    <!-- VIEW 1: HOME DASHBOARD                                          -->
+    <!-- =============================================================== -->
+    <section id="screen-home" class="animate-screen space-y-8">
+      <!-- Top Welcome & Adaptive Skill Rating Hero Card -->
+      <div class="rounded-3xl p-6 sm:p-8 border shadow-sm transition-colors grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider uppercase"
+            style="background-color: var(--bg-muted); color: var(--primary);">
+            <span>⚡ Real-Time Elo Calibration</span>
+          </div>
+          <h1 id="home-welcome-heading" class="text-2xl sm:text-4xl font-black tracking-tight leading-tight" style="color: var(--text-primary);">
+            Welcome back, Student
+          </h1>
+          <p class="text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--text-muted);">
+            Every question adapts dynamically to your response speed, accuracy, and concept mastery—challenging you when you excel and reinforcing foundations when you miss.
+          </p>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button onclick="navigateTo('topic-picker')"
+              class="px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm sm:text-base shadow-sm active:scale-[0.98] transition-transform cursor-pointer"
+              style="background-color: var(--primary);">
+              Start Adaptive Session →
+            </button>
+            <button onclick="resetDemoProfile()"
+              class="sm:hidden px-4 py-3.5 rounded-2xl text-xs font-extrabold border cursor-pointer"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-secondary);">
+              Reset Progress
+            </button>
+          </div>
+        </div>
+
+        <!-- Elo Rating Display Box -->
+        <div class="lg:col-span-5 rounded-2xl p-6 border flex flex-col justify-between"
+          style="background-color: var(--bg-muted); border-color: var(--border-color);">
+          <div class="text-xs font-extrabold tracking-wider uppercase" style="color: var(--primary);">
+            ADAPTIVE SKILL RATING
+          </div>
+          <div class="flex items-baseline gap-3 my-3">
+            <span id="home-rating" class="text-5xl sm:text-6xl font-black leading-none tracking-tight" style="color: var(--text-primary);">1120</span>
+            <span id="home-tier" class="text-xs font-extrabold px-3 py-1 rounded-lg border"
+              style="background-color: var(--bg-surface); border-color: var(--border-color); color: var(--tier-text);">
+              Foundation Tier
+            </span>
+          </div>
+          <p class="text-xs font-medium" style="color: var(--text-secondary);">
+            Answer in under 8s for a +35 Elo speed bonus.
+          </p>
+        </div>
+      </div>
+
+      <!-- Subject Mastery Responsive Grid -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-black tracking-tight" style="color: var(--text-primary);">Subject Mastery</h2>
+          <span class="text-xs font-bold" style="color: var(--text-secondary);">Click any subject for an infinite adaptive session</span>
+        </div>
+
+        <div id="home-subject-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 2: TOPIC PICKER                                            -->
+    <!-- =============================================================== -->
+    <section id="screen-topic-picker" class="hidden animate-screen max-w-2xl mx-auto space-y-6">
+      <div class="rounded-3xl p-6 sm:p-8 border shadow-sm space-y-6"
+        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+        <div>
+          <span class="text-xs font-extrabold tracking-wider uppercase" style="color: var(--primary);">
+            STEP 1 • CONFIGURE SESSION
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-1" style="color: var(--text-primary);">
+            Choose Your Study Focus
+          </h2>
+          <p class="text-sm mt-1" style="color: var(--text-secondary);">
+            Pick a core subject or enter any custom topic for an infinite adaptive session.
+          </p>
+        </div>
+
+        <!-- Core Subjects Grid -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-primary);">
+            Core Subjects
+          </label>
+          <div id="picker-subject-grid" class="grid grid-cols-2 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Custom AI Topic Input -->
+        <div class="space-y-2">
+          <label for="picker-custom-input" class="block text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-primary);">
+            Or Enter Any Custom Topic
+          </label>
+          <input type="text" id="picker-custom-input" oninput="handleCustomInput(this.value)"
+            placeholder="e.g., Organic Chemistry, React Hooks, Thermodynamics..."
+            class="w-full px-4 py-3.5 rounded-2xl text-sm font-bold border focus:outline-none"
+            style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);" />
+        </div>
+
+        <!-- Infinite Mode Info Banner -->
+        <div class="rounded-2xl p-4 border flex items-center gap-3"
+          style="background-color: var(--bg-muted); border-color: var(--border-color);">
+          <span class="text-xl">♾️</span>
+          <div class="text-xs sm:text-sm font-medium" style="color: var(--text-secondary);">
+            <strong style="color: var(--text-primary);">Infinite Adaptive Mode:</strong> Questions scale continuously from Level 1 to 4. Click <strong>Finish &amp; View Report</strong> whenever you're ready to see your final result card.
+          </div>
+        </div>
+
+        <button onclick="launchPickedQuiz()"
+          class="w-full py-4 rounded-2xl text-white font-extrabold text-sm sm:text-base shadow-sm active:scale-[0.99] transition-transform cursor-pointer"
+          style="background-color: var(--primary);">
+          Begin Infinite Adaptive Quiz →
+        </button>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 3: LIVE ADAPTIVE QUIZ & AI SHUBH DOUBT SOLVER              -->
+    <!-- =============================================================== -->
+    <section id="screen-quiz" class="hidden animate-screen space-y-5">
+      <!-- Top Session Status Bar -->
+      <div class="rounded-2xl p-4 border flex flex-wrap items-center justify-between gap-3"
+        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="quiz-subject-pill" class="px-3 py-1 rounded-xl text-xs font-extrabold"
+            style="background-color: var(--bg-muted); color: var(--primary);">
+            Mathematics
+          </span>
+          <span id="quiz-counter" class="text-xs sm:text-sm font-extrabold" style="color: var(--text-primary);">
+            Question #1 • Infinite Mode
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="quiz-level-badge" class="px-3 py-1 rounded-xl text-xs font-black text-white"
+            style="background-color: var(--primary);">
+            Level 2/4
+          </span>
+          <span id="quiz-elo-badge" class="px-3 py-1 rounded-xl text-xs font-black border"
+            style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);">
+            ⚡ 1120
+          </span>
+          <button onclick="toggleShubhDrawer()"
+            class="lg:hidden px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer"
+            style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+            🤖 Ask AI Shubh
+          </button>
+          <button onclick="finishInfiniteSession()"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition cursor-pointer">
+            Finish &amp; View Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Adaptive Difficulty Progress Bar -->
+      <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-surface);">
+        <div id="quiz-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 50%; background-color: var(--primary);"></div>
+      </div>
+
+      <!-- Main 2-Column Workspace: Question Card + AI Shubh Tutor -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Active Question & AI Feedback Drawer -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="rounded-3xl p-6 sm:p-7 border shadow-sm space-y-5"
+            style="background-color: var(--bg-surface); border-color: var(--border-color);">
+            <div>
+              <span id="quiz-concept-tag" class="text-[11px] font-extrabold tracking-wider uppercase" style="color: var(--primary);">
+                CONCEPT TAG
+              </span>
+              <h2 id="quiz-question-text" class="text-lg sm:text-xl font-black leading-snug mt-1.5" style="color: var(--text-primary);">
+                Loading question...
+              </h2>
+            </div>
+
+            <!-- 4 Multiple-Choice Options -->
+            <div id="quiz-options" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Post-Answer AI Tutor Explanation Drawer -->
+          <div id="quiz-tutor-drawer" class="hidden animate-drawer rounded-3xl p-5 sm:p-6 border space-y-4"
+            style="background-color: var(--tutor-bg); border-color: var(--tutor-border);">
+            <div class="flex items-center justify-between gap-2">
+              <span id="tutor-header-text" class="text-sm font-black" style="color: var(--tutor-header);">
+                ✓ Strong grasp — increasing challenge
+              </span>
+              <span id="tutor-delta-pill" class="text-[11px] font-black px-2 py-0.5 rounded-md bg-emerald-600 text-white">
+                +20 pts
+              </span>
+            </div>
+            <p id="tutor-tip-text" class="text-xs sm:text-sm leading-relaxed font-medium" style="color: var(--tutor-tip);">
+              Explanation appears here.
+            </p>
+            <button onclick="nextQuizStep()"
+              class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-xs active:scale-[0.99] transition-transform cursor-pointer"
+              style="background-color: var(--primary);">
+              <span id="quiz-next-btn-label">Next Adaptive Question →</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: AI Shubh Interactive Doubt Solver -->
+        <aside id="shubh-panel" class="lg:col-span-5 rounded-3xl p-5 border shadow-sm flex flex-col space-y-3.5"
+          style="background-color: var(--bg-surface); border-color: var(--border-color);">
+          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-color);">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-black text-sm shadow-2xs"
+                style="background-color: var(--primary);">
+                🤖
+              </div>
+              <div>
+                <h3 class="text-sm font-black" style="color: var(--text-primary);">AI Shubh</h3>
+                <p id="shubh-mode-caption" class="text-[11px] font-semibold" style="color: var(--text-secondary);">
+                  Instant Step-by-Step Tutor • Ask any doubt
+                </p>
+              </div>
+            </div>
+            <button onclick="clearShubhChat()"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-secondary);">
+              Clear
+            </button>
+          </div>
+
+          <!-- Quick-Tap Doubt Chips -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="askShubhPreset('Give me a hint without spoiling the answer')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer hover:opacity-90"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+              💡 Hint (No Spoiler)
+            </button>
+            <button type="button" onclick="askShubhPreset('Explain the underlying concept and formula')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer hover:opacity-90"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+              📘 Explain Concept
+            </button>
+            <button type="button" onclick="askShubhPreset('Walk me through the step-by-step solution')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer hover:opacity-90"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+              🪜 Step-by-Step
+            </button>
+            <button type="button" onclick="askShubhPreset('Why are the other options wrong?')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer hover:opacity-90"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--primary);">
+              🔍 Eliminate Options
+            </button>
+          </div>
+
+          <!-- Chat Messages Feed -->
+          <div id="shubh-messages" class="phone-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs leading-relaxed">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Ask AI Shubh Input Form -->
+          <form onsubmit="handleShubhSubmit(event)" class="flex items-center gap-2 pt-1">
+            <input type="text" id="shubh-input" placeholder="Ask AI Shubh any doubt about this question..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl text-xs font-bold border focus:outline-none"
+              style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);" />
+            <button type="submit" id="shubh-send-btn"
+              class="px-4 py-2.5 rounded-xl text-white text-xs font-extrabold shrink-0 active:scale-95 transition cursor-pointer"
+              style="background-color: var(--primary);">
+              Ask
+            </button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- VIEW 4: FINAL STUDENT RESULT CARD & MASTERY REPORT              -->
+    <!-- =============================================================== -->
+    <section id="screen-report" class="hidden animate-screen max-w-3xl mx-auto space-y-6">
+      <!-- Official Personalized Student Result Banner -->
+      <div class="rounded-3xl p-6 sm:p-8 border shadow-sm space-y-5"
+        style="background-color: var(--bg-surface); border-color: var(--border-color);">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b pb-5"
+          style="border-color: var(--border-color);">
+          <div>
+            <span class="text-xs font-extrabold tracking-wider uppercase" style="color: var(--primary);">
+              OFFICIAL STUDENT RESULT CARD
+            </span>
+            <h1 id="report-student-name" class="text-2xl sm:text-3xl font-black tracking-tight mt-1" style="color: var(--text-primary);">
+              Student
+            </h1>
+            <p id="report-title" class="text-sm font-bold mt-0.5" style="color: var(--text-secondary);">
+              Mathematics • Adaptive Assessment
+            </p>
+          </div>
+
+          <div id="report-grade-badge" class="px-4 py-2.5 rounded-2xl text-right border"
+            style="background-color: var(--bg-muted); border-color: var(--border-color);">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">
+              PERFORMANCE GRADE
+            </div>
+            <div id="report-grade-text" class="text-lg sm:text-xl font-black" style="color: var(--primary);">
+              A • Proficient
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Detailed Result Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl p-4 border text-center"
+            style="background-color: var(--bg-muted); border-color: var(--border-color);">
+            <div id="report-score-fraction" class="text-2xl sm:text-3xl font-black" style="color: var(--text-primary);">4 / 5</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider mt-1" style="color: var(--text-secondary);">Score</div>
+          </div>
+
+          <div class="rounded-2xl p-4 border text-center"
+            style="background-color: var(--bg-muted); border-color: var(--border-color);">
+            <div id="report-accuracy" class="text-2xl sm:text-3xl font-black" style="color: var(--text-primary);">80%</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider mt-1" style="color: var(--text-secondary);">Accuracy</div>
+          </div>
+
+          <div class="rounded-2xl p-4 border text-center"
+            style="background-color: var(--bg-muted); border-color: var(--border-color);">
+            <div id="report-peak-level" class="text-2xl sm:text-3xl font-black" style="color: var(--primary);">Lv 4</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider mt-1" style="color: var(--text-secondary);">Peak Level</div>
+          </div>
+
+          <div class="rounded-2xl p-4 border text-center"
+            style="background-color: var(--bg-muted); border-color: var(--border-color);">
+            <div id="report-delta" class="text-2xl sm:text-3xl font-black text-emerald-600">+65</div>
+            <div id="report-final-rating" class="text-[11px] font-extrabold uppercase tracking-wider mt-1" style="color: var(--text-secondary);">
+              Elo (1185)
+            </div>
+          </div>
+        </div>
+
+        <!-- Personalized AI Shubh Summary Verdict -->
+        <div class="rounded-2xl p-4 border flex items-start gap-3"
+          style="background-color: var(--tutor-bg); border-color: var(--tutor-border);">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white font-black text-xs shrink-0 mt-0.5"
+            style="background-color: var(--primary);">
+            🤖
+          </div>
+          <div class="text-xs sm:text-sm leading-relaxed" style="color: var(--tutor-tip);">
+            <span class="font-extrabold" style="color: var(--tutor-header);">AI Shubh Result Summary: </span>
+            <span id="report-shubh-verdict">Great work! Keep practicing to push your mastery even higher.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recommended Focus Areas (Shown only when concepts were missed) -->
+      <div id="report-weak-card" class="hidden rounded-2xl p-5 sm:p-6 border space-y-3"
+        style="background-color: var(--weak-bg); border-color: var(--weak-border);">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-base font-extrabold" style="color: var(--weak-title);">
+              Recommended Focus Areas
+            </div>
+            <p id="report-weak-list" class="text-sm font-semibold mt-1" style="color: var(--weak-text);">
+              Quadratics • Derivatives
+            </p>
+          </div>
+          <button onclick="drillWeakConcepts()"
+            class="px-5 py-3 rounded-xl text-white font-extrabold text-xs sm:text-sm shrink-0 active:scale-[0.98] transition-transform cursor-pointer"
+            style="background-color: var(--weak-btn);">
+            Drill Weak Concepts Now →
+          </button>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Adaptive Trajectory -->
+      <div class="space-y-2.5">
+        <h2 class="text-lg font-extrabold" style="color: var(--text-primary);">Adaptive Trajectory</h2>
+        <div id="report-trajectory" class="rounded-2xl p-4 sm:p-5 border space-y-2"
+          style="background-color: var(--bg-surface); border-color: var(--border-color);">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Back to Dashboard Button -->
+      <button onclick="navigateTo('home')"
+        class="w-full py-4 rounded-2xl text-white font-extrabold text-sm sm:text-base active:scale-[0.99] transition-transform cursor-pointer"
+        style="background-color: var(--home-btn-bg);">
+        Back to Dashboard
+      </button>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- INTERACTIVE APP STATE, ELO ENGINE & QUESTION BANKS                  -->
+  <!-- =================================================================== -->
+  <script>
+    const SUBJECTS = [
+      { id: 'math', name: 'Mathematics', icon: '📐', tag: 'Algebra & Calculus' },
+      { id: 'cs', name: 'Computer Science', icon: '💻', tag: 'Algorithms & Logic' },
+      { id: 'science', name: 'Biology & Physics', icon: '🧬', tag: 'Systems & Mechanics' },
+      { id: 'history', name: 'World History', icon: '🏛️', tag: 'Civilizations & Eras' },
+    ];
+
+    /**
+     * Multi-Level Question Bank (Levels 1 to 4 across all 4 core subjects)
+     */
+    const QUESTION_BANK = {
+      math: [
+        {
+          level: 1,
+          concept: 'Linear Equations',
+          q: 'Solve for x:  3x − 5 = 16',
+          options: ['x = 5', 'x = 7', 'x = 9', 'x = 21'],
+          answer: 1,
+          tip: 'Add 5 to both sides to get 3x = 21, then divide both sides by 3 to find x = 7.'
+        },
+        {
+          level: 1,
+          concept: 'Basic Ratios',
+          q: 'If 4 notebooks cost $12, how much do 7 notebooks cost at the same rate?',
+          options: ['$18', '$21', '$24', '$28'],
+          answer: 1,
+          tip: 'Each notebook costs $12 ÷ 4 = $3. Multiplying 7 × $3 gives $21.'
+        },
+        {
+          level: 2,
+          concept: 'Percentages & Discounts',
+          q: 'A laptop is discounted by 25% to $600. What was its original price?',
+          options: ['$750', '$800', '$825', '$850'],
+          answer: 1,
+          tip: '$600 represents 75% (0.75) of the original price. Divide 600 by 0.75 to get $800.'
+        },
+        {
+          level: 2,
+          concept: 'Exponents',
+          q: 'Simplify:  (x³ · x⁵) / x²',
+          options: ['x⁶', 'x⁸', 'x¹³', 'x¹⁵'],
+          answer: 0,
+          tip: 'Add exponents when multiplying (3 + 5 = 8), then subtract when dividing (8 − 2 = 6) → x⁶.'
+        },
+        {
+          level: 3,
+          concept: 'Quadratic Roots',
+          q: 'What are the roots of  x² − 5x + 6 = 0?',
+          options: ['x = 1, 6', 'x = −2, −3', 'x = 2, 3', 'x = −1, 6'],
+          answer: 2,
+          tip: 'Factor into (x − 2)(x − 3) = 0 since (−2) + (−3) = −5 and (−2)(−3) = +6, giving roots 2 and 3.'
+        },
+        {
+          level: 3,
+          concept: 'Logarithms',
+          q: 'Evaluate:  log₂(16) + log₃(27)',
+          options: ['5', '7', '8', '9'],
+          answer: 1,
+          tip: 'Since 2⁴ = 16, log₂(16) = 4. Since 3³ = 27, log₃(27) = 3. Adding them yields 4 + 3 = 7.'
+        },
+        {
+          level: 4,
+          concept: 'Derivatives',
+          q: 'Find the derivative of  f(x) = 4x³ − 2x + 9.',
+          options: ['12x² − 2', '12x² − 2x', '4x² − 2', '12x³ − 2'],
+          answer: 0,
+          tip: 'Apply the power rule: d/dx(4x³) = 12x², d/dx(−2x) = −2, and constants differentiate to 0.'
+        },
+        {
+          level: 4,
+          concept: 'Conditional Probability',
+          q: 'A bag has 3 red and 5 blue marbles. Two are drawn without replacement. Probability both are red?',
+          options: ['3/28', '9/64', '3/14', '1/8'],
+          answer: 0,
+          tip: 'First red: 3/8. Second red: 2/7. Multiply (3/8) × (2/7) = 6/56 = 3/28.'
+        }
+      ],
+      cs: [
+        {
+          level: 1,
+          concept: 'Data Structures',
+          q: 'Which data structure operates on a Last-In, First-Out (LIFO) basis?',
+          options: ['Queue', 'Stack', 'Linked List', 'Hash Map'],
+          answer: 1,
+          tip: 'A Stack pushes and pops items from the same top end (LIFO), just like a stack of plates.'
+        },
+        {
+          level: 1,
+          concept: 'Binary Numbers',
+          q: 'What is the decimal value of the binary number 1101?',
+          options: ['11', '12', '13', '15'],
+          answer: 2,
+          tip: 'Add the active powers of 2: 8 + 4 + 0 + 1 = 13.'
+        },
+        {
+          level: 2,
+          concept: 'Time Complexity',
+          q: 'What is the worst-case time complexity of Binary Search on a sorted array?',
+          options: ['O(1)', 'O(n)', 'O(log n)', 'O(n log n)'],
+          answer: 2,
+          tip: 'Binary search halves the remaining search space on each step, taking O(log n) comparisons.'
+        },
+        {
+          level: 2,
+          concept: 'HTTP Status Codes',
+          q: 'Which HTTP status code indicates a resource could not be found on the server?',
+          options: ['200 OK', '301 Moved', '404 Not Found', '502 Bad Gateway'],
+          answer: 2,
+          tip: '4xx codes represent client-side request errors; 404 specifically means the URL path does not exist.'
+        },
+        {
+          level: 3,
+          concept: 'Graph Traversal',
+          q: 'Which algorithm finds the shortest path in an unweighted graph?',
+          options: ['Depth-First Search', 'Breadth-First Search', 'Prim’s Algorithm', 'Merge Sort'],
+          answer: 1,
+          tip: 'BFS explores neighbors layer-by-layer from the start node, guaranteeing the fewest edges.'
+        },
+        {
+          level: 3,
+          concept: 'Hash Tables',
+          q: 'What is the average-case lookup time complexity in a well-sized Hash Table?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+          answer: 0,
+          tip: 'A hash function maps keys directly to bucket indices in constant O(1) expected time.'
+        },
+        {
+          level: 4,
+          concept: 'Concurrency & Locks',
+          q: 'What occurs when two threads wait indefinitely for locks held by each other?',
+          options: ['Race Condition', 'Deadlock', 'Stack Overflow', 'Cache Miss'],
+          answer: 1,
+          tip: 'A circular wait where Thread A holds Lock 1 for Lock 2 and Thread B holds Lock 2 for Lock 1 is a Deadlock.'
+        },
+        {
+          level: 4,
+          concept: 'Shortest Path Edge Cases',
+          q: 'Why does Dijkstra’s algorithm fail with negative-weight edges?',
+          options: [
+            'Priority queues reject negative numbers',
+            'It assumes finalizing a node means no future path can reduce its cost',
+            'It only runs on trees',
+            'Negative weights cause infinite recursion'
+          ],
+          answer: 1,
+          tip: 'Dijkstra greedily locks in visited nodes; a later negative edge can violate that invariant (use Bellman-Ford instead).'
+        }
+      ],
+      science: [
+        {
+          level: 1,
+          concept: 'Cell Biology',
+          q: 'Which organelle is primarily responsible for ATP energy production in eukaryotic cells?',
+          options: ['Ribosome', 'Golgi Apparatus', 'Mitochondrion', 'Lysosome'],
+          answer: 2,
+          tip: 'Mitochondria convert chemical energy from glucose into ATP via cellular respiration.'
+        },
+        {
+          level: 1,
+          concept: 'States of Matter',
+          q: 'What is the phase transition directly from a solid to a gas called?',
+          options: ['Condensation', 'Sublimation', 'Evaporation', 'Deposition'],
+          answer: 1,
+          tip: 'Sublimation skips the liquid phase entirely (such as dry ice turning directly into CO₂ gas).'
+        },
+        {
+          level: 2,
+          concept: 'Newtonian Mechanics',
+          q: 'If net force on an object doubles while its mass stays constant, acceleration:',
+          options: ['Halves', 'Stays the same', 'Doubles', 'Quadruples'],
+          answer: 2,
+          tip: 'By Newton’s Second Law (F = ma), acceleration is directly proportional to net force.'
+        },
+        {
+          level: 2,
+          concept: 'DNA Base Pairing',
+          q: 'In double-stranded DNA, Adenine (A) always pairs with which base?',
+          options: ['Cytosine (C)', 'Guanine (G)', 'Thymine (T)', 'Uracil (U)'],
+          answer: 2,
+          tip: 'In DNA, A pairs with T and C pairs with G. Uracil (U) replaces Thymine only in RNA.'
+        },
+        {
+          level: 3,
+          concept: 'Enzyme Kinetics',
+          q: 'How does a biological enzyme accelerate a chemical reaction?',
+          options: [
+            'By raising cellular temperature',
+            'By lowering the reaction’s activation energy',
+            'By shifting equilibrium toward products',
+            'By being consumed as a reactant'
+          ],
+          answer: 1,
+          tip: 'Enzymes stabilize the transition state to lower the activation energy barrier without being consumed.'
+        },
+        {
+          level: 3,
+          concept: 'Thermodynamics',
+          q: 'Which law of thermodynamics states that the entropy of an isolated system never decreases?',
+          options: ['Zeroth Law', 'First Law', 'Second Law', 'Third Law'],
+          answer: 2,
+          tip: 'The Second Law governs entropy (disorder) and explains why heat flows spontaneously from hot to cold.'
+        },
+        {
+          level: 4,
+          concept: 'Neurobiology',
+          q: 'What triggers rapid depolarization once a neuron reaches threshold (-55 mV)?',
+          options: [
+            'Opening of voltage-gated Na⁺ channels',
+            'Efflux of K⁺ ions',
+            'Influx of Cl⁻ ions',
+            'Deactivation of ATP pumps'
+          ],
+          answer: 0,
+          tip: 'Voltage-gated Na⁺ channels snap open at threshold, allowing positively charged sodium ions to rush inward.'
+        },
+        {
+          level: 4,
+          concept: 'Quantum Mechanics',
+          q: 'Heisenberg’s Uncertainty Principle states you cannot simultaneously know with arbitrary precision a particle’s:',
+          options: [
+            'Mass and electric charge',
+            'Position and momentum',
+            'Spin and wavelength',
+            'Temperature and volume'
+          ],
+          answer: 1,
+          tip: 'Measuring position more precisely inherently increases uncertainty in momentum (Δx·Δp ≥ ħ/2).'
+        }
+      ],
+      history: [
+        {
+          level: 1,
+          concept: 'Ancient Civilizations',
+          q: 'Which two rivers framed ancient Mesopotamia?',
+          options: ['Nile & Congo', 'Tigris & Euphrates', 'Indus & Ganges', 'Yangtze & Yellow'],
+          answer: 1,
+          tip: 'Mesopotamia means "land between rivers"—referring to the Tigris and Euphrates.'
+        },
+        {
+          level: 1,
+          concept: 'Renaissance Printing',
+          q: 'Who introduced the mechanical movable-type printing press to Europe around 1440?',
+          options: ['Leonardo da Vinci', 'Johannes Gutenberg', 'Galileo Galilei', 'Erasmus'],
+          answer: 1,
+          tip: 'Johannes Gutenberg’s press in Mainz revolutionized literacy and rapid spread of ideas across Europe.'
+        },
+        {
+          level: 2,
+          concept: 'Post-WWII Institutions',
+          q: 'The Bretton Woods Conference of 1944 established which global financial institution?',
+          options: ['League of Nations', 'International Monetary Fund', 'NATO', 'World Trade Organization'],
+          answer: 1,
+          tip: 'Bretton Woods created the IMF and World Bank to stabilize post-war international currencies and trade.'
+        },
+        {
+          level: 2,
+          concept: 'Enlightenment Thought',
+          q: 'Which philosopher argued that governments exist to protect natural rights to "life, liberty, and property"?',
+          options: ['Thomas Hobbes', 'John Locke', 'Machiavelli', 'Jean-Jacques Rousseau'],
+          answer: 1,
+          tip: 'John Locke’s social contract theory directly influenced modern constitutional democracies.'
+        },
+        {
+          level: 3,
+          concept: 'Industrial Revolution',
+          q: 'Which combination best explains why the Industrial Revolution began in Great Britain?',
+          options: [
+            'Accessible coal/iron, navigable waterways, capital, and stable property rights',
+            'Having the largest land area in Europe',
+            'Importing steam engines from East Asia',
+            'Abolishing maritime trade in 1750'
+          ],
+          answer: 0,
+          tip: 'Britain combined abundant coal energy, iron ore, commercial capital, and an agricultural labor surplus.'
+        },
+        {
+          level: 3,
+          concept: '19th Century Geopolitics',
+          q: 'What was the main objective of the Berlin Conference (1884–1885)?',
+          options: [
+            'Ending World War I',
+            'Regulating European colonization and partitioning Africa',
+            'Unifying Italy',
+            'Forming the European Union'
+          ],
+          answer: 1,
+          tip: 'European powers divided African territories among themselves with no African representation present.'
+        },
+        {
+          level: 4,
+          concept: 'Comparative Modernization',
+          q: 'How did Japan’s Meiji Restoration (1868) differ from Qing China’s Self-Strengthening Movement?',
+          options: [
+            'Japan abolished feudalism and centralized state-led industrialization, while Qing reforms preserved traditional bureaucracy',
+            'Japan rejected all Western science until 1945',
+            'China industrialized faster than Britain by 1890',
+            'Both nations dismantled their monarchies in 1868'
+          ],
+          answer: 0,
+          tip: 'Meiji leaders transformed Japan’s political and economic institutions wholesale, whereas Qing conservatives resisted structural change.'
+        },
+        {
+          level: 4,
+          concept: 'Cold War Strategy',
+          q: 'Diplomat George Kennan’s 1946 "Long Telegram" laid the intellectual foundation for which U.S. policy?',
+          options: ['Appeasement', 'Containment', 'Isolationism', 'Mercantilism'],
+          answer: 1,
+          tip: 'Containment aimed to prevent the geopolitical spread of Soviet influence rather than waging direct war.'
+        }
+      ]
+    };
+
+    /**
+     * PERSISTENT STUDENT PROFILE & APP STATE
+     */
+    const STORAGE_KEY = 'adaptiq.trial.profile.v1';
+    const THEME_KEY = 'adaptiq.trial.theme.v1';
+    const CUSTOM_BG_KEY = 'adaptiq.trial.custom_bg.v1';
+    const GEMINI_KEY_STORAGE = 'adaptiq.shubh.gemini_key.v1';
+
+    const DEFAULT_PROFILE = {
+      name: '',
+      rating: 1120,
+      streak: 4,
+      subjectMastery: {
+        math: 68,
+        cs: 55,
+        science: 42,
+        history: 50
+      }
+    };
+
+    let profile = loadProfile();
+    let isDark = localStorage.getItem(THEME_KEY) === 'dark';
+    let customBgColor = localStorage.getItem(CUSTOM_BG_KEY) || '';
+    let geminiApiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+    let shubhOpenMobile = true;
+
+    let pickerState = {
+      subjectId: 'math',
+      customTopic: ''
+    };
+
+    // Active Quiz Session state
+    let quizState = {
+      subjectId: 'math',
+      subjectName: 'Mathematics',
+      customTopic: null,
+      focusConcept: null,
+      startRating: 1120,
+      rating: 1120,
+      level: 2,
+      questionNum: 1,
+      selected: null,
+      startTime: 0,
+      currentQ: null,
+      askedQuestions: [],
+      weakConcepts: [],
+      history: []
+    };
+
+    function loadProfile() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...DEFAULT_PROFILE, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...DEFAULT_PROFILE, subjectMastery: { ...DEFAULT_PROFILE.subjectMastery } };
+    }
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      } catch (e) {}
+    }
+
+    function resetDemoProfile() {
+      const preservedName = profile.name || '';
+      profile = {
+        ...DEFAULT_PROFILE,
+        name: preservedName,
+        subjectMastery: { ...DEFAULT_PROFILE.subjectMastery }
+      };
+      saveProfile();
+      renderHome();
+      navigateTo('home');
+    }
+
+    /**
+     * STUDENT NAME ONBOARDING & PROFILE MODAL
+     */
+    function getStudentName() {
+      return (profile.name && profile.name.trim()) ? profile.name.trim() : 'Student';
+    }
+
+    function openNameModal(isInitialOnboarding = false) {
+      const modal = document.getElementById('name-modal');
+      const titleEl = document.getElementById('name-modal-title');
+      const inputEl = document.getElementById('student-name-input');
+      const cancelBtn = document.getElementById('name-modal-cancel-btn');
+
+      titleEl.textContent = isInitialOnboarding ? 'Welcome to AdaptiQ!' : 'Update Student Name';
+      inputEl.value = profile.name || '';
+
+      if (isInitialOnboarding) {
+        cancelBtn.classList.add('hidden');
+      } else {
+        cancelBtn.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function closeNameModal() {
+      if (!profile.name || !profile.name.trim()) return;
+      document.getElementById('name-modal').classList.add('hidden');
+    }
+
+    function handleNameSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('student-name-input');
+      const cleaned = inputEl.value.trim();
+      if (!cleaned) return;
+
+      profile.name = cleaned;
+      saveProfile();
+      document.getElementById('name-modal').classList.add('hidden');
+      renderHome();
+    }
+
+    /**
+     * THEME TOGGLE & INFINITE CUSTOM BACKGROUND COLOR ENGINE
+     */
+    function isColorDark(hex) {
+      const clean = hex.replace('#', '');
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      // Perceived luminance formula
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance < 0.5;
+    }
+
+    function toggleBgPickerPopover() {
+      const pop = document.getElementById('bg-picker-popover');
+      pop.classList.toggle('hidden');
+    }
+
+    function setCustomBgColor(hexColor) {
+      customBgColor = hexColor;
+      localStorage.setItem(CUSTOM_BG_KEY, hexColor);
+      // Automatically adapt card & text contrast if user picks a very dark or very light custom shade
+      isDark = isColorDark(hexColor);
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      applyTheme();
+    }
+
+    function resetCustomBgColor() {
+      customBgColor = '';
+      localStorage.removeItem(CUSTOM_BG_KEY);
+      applyTheme();
+      document.getElementById('bg-picker-popover').classList.add('hidden');
+    }
+
+    function applyTheme() {
+      const bodyEl = document.body;
+      const toggleBtn = document.getElementById('theme-toggle-btn');
+      const swatchEl = document.getElementById('bg-color-swatch');
+      const inputEl = document.getElementById('infinite-bg-input');
+
+      if (isDark) {
+        bodyEl.classList.remove('app-theme-sky');
+        bodyEl.classList.add('app-theme-dark');
+        toggleBtn.textContent = '☀️ Sky';
+      } else {
+        bodyEl.classList.remove('app-theme-dark');
+        bodyEl.classList.add('app-theme-sky');
+        toggleBtn.textContent = '🌙 Dark';
+      }
+
+      if (customBgColor) {
+        bodyEl.style.setProperty('--bg-canvas', customBgColor);
+        bodyEl.style.backgroundColor = customBgColor;
+        if (swatchEl) swatchEl.style.backgroundColor = customBgColor;
+        if (inputEl) inputEl.value = customBgColor;
+      } else {
+        const defaultHex = isDark ? '#0B1120' : '#E0F2FE';
+        bodyEl.style.removeProperty('--bg-canvas');
+        bodyEl.style.backgroundColor = 'var(--bg-canvas)';
+        if (swatchEl) swatchEl.style.backgroundColor = defaultHex;
+        if (inputEl) inputEl.value = defaultHex;
+      }
+
+      // Refresh picker button states if visible
+      renderTopicPicker();
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      customBgColor = '';
+      localStorage.removeItem(CUSTOM_BG_KEY);
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      applyTheme();
+    }
+
+    /**
+     * SCREEN NAVIGATION CONTROLLER
+     */
+    let currentScreen = 'home';
+
+    function navigateTo(screenName) {
+      currentScreen = screenName;
+      ['home', 'topic-picker', 'quiz', 'report'].forEach((s) => {
+        const el = document.getElementById(`screen-${s}`);
+        if (s === screenName) {
+          el.classList.remove('hidden');
+          el.classList.remove('animate-screen');
+          void el.offsetWidth;
+          el.classList.add('animate-screen');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const navSubtitle = document.getElementById('nav-subtitle');
+      const navBackBtn = document.getElementById('nav-back-btn');
+
+      if (screenName === 'home') {
+        navBackBtn.classList.add('hidden');
+        navBackBtn.classList.remove('inline-flex');
+        navSubtitle.textContent = 'Adaptive Learning Engine';
+        renderHome();
+      } else if (screenName === 'topic-picker') {
+        navBackBtn.classList.remove('hidden');
+        navBackBtn.classList.add('inline-flex');
+        navSubtitle.textContent = 'Configure Session';
+        renderTopicPicker();
+      } else if (screenName === 'quiz') {
+        navBackBtn.classList.remove('hidden');
+        navBackBtn.classList.add('inline-flex');
+        navSubtitle.textContent = 'Live Adaptive Assessment';
+      } else if (screenName === 'report') {
+        navBackBtn.classList.remove('hidden');
+        navBackBtn.classList.add('inline-flex');
+        navSubtitle.textContent = 'Session Analytics';
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleBackNav() {
+      navigateTo('home');
+    }
+
+    /**
+     * RENDER SCREEN 1: HOME DASHBOARD
+     */
+    function renderHome() {
+      const studentName = getStudentName();
+      document.getElementById('header-user-name').textContent = studentName;
+      document.getElementById('home-welcome-heading').textContent = `Welcome back, ${studentName}`;
+      document.getElementById('home-streak').textContent = profile.streak;
+      document.getElementById('home-rating').textContent = profile.rating;
+
+      const tierEl = document.getElementById('home-tier');
+      if (profile.rating >= 1350) tierEl.textContent = 'Advanced Tier';
+      else if (profile.rating >= 1150) tierEl.textContent = 'Intermediate Tier';
+      else tierEl.textContent = 'Foundation Tier';
+
+      const listEl = document.getElementById('home-subject-list');
+      listEl.innerHTML = '';
+
+      SUBJECTS.forEach((subj) => {
+        const mastery = profile.subjectMastery[subj.id] || 40;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () =>
+          startQuizSession({
+            subjectId: subj.id,
+            subjectName: subj.name,
+            customTopic: null,
+            focusConcept: null
+          });
+
+        btn.className = 'w-full p-5 rounded-2xl border flex flex-col justify-between gap-4 text-left shadow-2xs hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer';
+        btn.style.backgroundColor = 'var(--bg-surface)';
+        btn.style.borderColor = 'var(--border-color)';
+
+        btn.innerHTML = `
+          <div class="w-full flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style="background-color: var(--bg-muted);">
+                ${subj.icon}
+              </div>
+              <div>
+                <div class="text-base font-extrabold" style="color: var(--text-primary);">${subj.name}</div>
+                <div class="text-xs font-medium mt-0.5" style="color: var(--text-secondary);">${subj.tag}</div>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl text-xs font-extrabold" style="background-color: var(--bg-muted); color: var(--primary);">
+              ${mastery}% Mastery
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-muted);">
+            <div class="h-full rounded-full transition-all duration-300" style="width: ${mastery}%; background-color: var(--primary);"></div>
+          </div>
+        `;
+        listEl.appendChild(btn);
+      });
+    }
+
+    /**
+     * RENDER SCREEN 2: TOPIC PICKER
+     */
+    function renderTopicPicker() {
+      const gridEl = document.getElementById('picker-subject-grid');
+      if (!gridEl) return;
+      gridEl.innerHTML = '';
+
+      SUBJECTS.forEach((item) => {
+        const active = pickerState.subjectId === item.id && !pickerState.customTopic;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => {
+          pickerState.subjectId = item.id;
+          pickerState.customTopic = '';
+          document.getElementById('picker-custom-input').value = '';
+          renderTopicPicker();
+        };
+
+        card.className = 'p-4 rounded-2xl border-2 text-left transition active:scale-[0.97] cursor-pointer';
+        card.style.backgroundColor = active ? 'var(--bg-muted)' : 'var(--bg-surface)';
+        card.style.borderColor = active ? 'var(--primary)' : 'var(--border-color)';
+
+        card.innerHTML = `
+          <div class="text-2xl mb-1.5">${item.icon}</div>
+          <div class="text-[13px] font-extrabold leading-snug" style="color: var(--text-primary);">${item.name}</div>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    function handleCustomInput(val) {
+      pickerState.customTopic = val.trim();
+      renderTopicPicker();
+    }
+
+    function launchPickedQuiz() {
+      const subj = SUBJECTS.find((s) => s.id === pickerState.subjectId) || SUBJECTS[0];
+      startQuizSession({
+        subjectId: subj.id,
+        subjectName: pickerState.customTopic || subj.name,
+        customTopic: pickerState.customTopic || null,
+        focusConcept: null
+      });
+    }
+
+    /**
+     * ADAPTIVE QUESTION GENERATOR (Infinite Procedural + Multi-level Bank)
+     */
+    function generateDynamicMathQuestion(targetLevel, missedConcept) {
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      if (targetLevel === 1 || missedConcept === 'Linear Equations') {
+        const a = randInt(2, 9);
+        const x = randInt(2, 12);
+        const b = randInt(1, 15);
+        const c = a * x + b;
+        return {
+          level: 1,
+          concept: 'Linear Equations',
+          q: `Solve for x:  ${a}x + ${b} = ${c}`,
+          options: [`x = ${x - 2}`, `x = ${x}`, `x = ${x + 2}`, `x = ${x + 4}`],
+          answer: 1,
+          tip: `Subtract ${b} from ${c} to get ${a}x = ${c - b}, then divide by ${a} to find x = ${x}.`
+        };
+      }
+      if (targetLevel === 2 || missedConcept === 'Percentages & Discounts') {
+        const pct = [10, 20, 25, 40][randInt(0, 3)];
+        const orig = randInt(4, 15) * 20;
+        const finalPrice = orig * (1 - pct / 100);
+        return {
+          level: 2,
+          concept: 'Percentages & Discounts',
+          q: `An item is discounted by ${pct}% to $${finalPrice}. What was its original price?`,
+          options: [`$${orig - 20}`, `$${orig}`, `$${orig + 25}`, `$${orig + 40}`],
+          answer: 1,
+          tip: `$${finalPrice} is ${100 - pct}% of the original price. Divide ${finalPrice} by ${(100 - pct) / 100} = $${orig}.`
+        };
+      }
+      if (targetLevel === 3 || missedConcept === 'Quadratic Roots') {
+        const r1 = randInt(1, 6);
+        const r2 = randInt(2, 7);
+        const sum = r1 + r2;
+        const prod = r1 * r2;
+        return {
+          level: 3,
+          concept: 'Quadratic Roots',
+          q: `What are the positive roots of  x² − ${sum}x + ${prod} = 0?`,
+          options: [`x = 1, ${prod}`, `x = ${r1}, ${r2}`, `x = ${r1 + 1}, ${r2 + 1}`, `x = ${sum}, ${prod}`],
+          answer: 1,
+          tip: `Factor into (x − ${r1})(x − ${r2}) = 0 because ${r1} + ${r2} = ${sum} and ${r1} × ${r2} = ${prod}.`
+        };
+      }
+      const coeff = randInt(2, 7);
+      const power = randInt(3, 5);
+      const lin = randInt(2, 9);
+      return {
+        level: 4,
+        concept: 'Derivatives',
+        q: `Find the derivative of  f(x) = ${coeff}x^${power} − ${lin}x + 11.`,
+        options: [
+          `${coeff * power}x^${power - 1} − ${lin}`,
+          `${coeff * power}x^${power - 1} − ${lin}x`,
+          `${coeff}x^${power - 1} − ${lin}`,
+          `${coeff * power}x^${power} − ${lin}`
+        ],
+        answer: 0,
+        tip: `By the power rule, d/dx(${coeff}x^${power}) = ${coeff * power}x^${power - 1}, d/dx(−${lin}x) = −${lin}, and constants become 0.`
+      };
+    }
+
+    function generateAdaptiveQuestion({ subjectId, customTopic, targetLevel, missedConcept, askedQuestions }) {
+      if (customTopic) {
+        const conceptLabel = missedConcept || `${customTopic} Principles`;
+        const templates = [
+          {
+            level: 1,
+            concept: `${customTopic} Foundations`,
+            q: `[Level 1] When building core fluency in ${customTopic}, which foundational rule applies first?`,
+            options: [
+              `Establishing clear definitions, units, and primary cause-effect mechanisms`,
+              `Skipping base principles to memorize rare edge-case exceptions`,
+              `Treating dynamic variables as permanently fixed constants`,
+              `Ignoring empirical verification during initial modeling`
+            ],
+            answer: 0,
+            tip: `In ${customTopic}, strong performance starts by mastering core definitions and primary relationships.`
+          },
+          {
+            level: 2,
+            concept: conceptLabel,
+            q: `[Level 2] In ${customTopic}, how does a system typically respond when a primary input variable doubles?`,
+            options: [
+              `Dependent outputs remain completely unchanged`,
+              `Dependent outputs scale proportionally or nonlinearly until hitting a constraint`,
+              `All governing equations invert automatically`,
+              `System equilibrium disappears permanently`
+            ],
+            answer: 1,
+            tip: `Tracking how dependent variables respond to input shifts is central to applied problems in ${customTopic}.`
+          },
+          {
+            level: 3,
+            concept: conceptLabel,
+            q: `[Level 3] When comparing two competing analytical models in ${customTopic}, what is the strongest validation test?`,
+            options: [
+              `Choosing whichever model uses fewer symbols`,
+              `Testing both models against boundary conditions and controlled evidence`,
+              `Assuming identical outputs across every domain`,
+              `Relying solely on historical consensus without edge testing`
+            ],
+            answer: 1,
+            tip: `Testing boundary conditions reveals where a model in ${customTopic} holds true versus where it breaks down.`
+          },
+          {
+            level: 4,
+            concept: `${customTopic} Synthesis`,
+            q: `[Level 4] What trade-off most commonly emerges when optimizing complex systems in ${customTopic}?`,
+            options: [
+              `Maximizing precision and resilience requires balancing resource overhead or complexity`,
+              `Eliminating constraints reduces operational cost to zero`,
+              `Feedback loops never affect long-term stability`,
+              `Local short-term gains always guarantee global optimality`
+            ],
+            answer: 0,
+            tip: `Advanced mastery in ${customTopic} involves balancing competing constraints rather than optimizing a single metric in isolation.`
+          }
+        ];
+
+        const chosen = templates.find((t) => t.level === targetLevel) || templates[1];
+        const qNumTag = askedQuestions.length + 1;
+        return {
+          ...chosen,
+          q: `${chosen.q} (Item #${qNumTag})`
+        };
+      }
+
+      const pool = QUESTION_BANK[subjectId] || QUESTION_BANK.math;
+      let candidates = pool.filter((item) => !askedQuestions.includes(item.q));
+      if (candidates.length === 0) {
+        if (subjectId === 'math') {
+          return generateDynamicMathQuestion(targetLevel, missedConcept);
+        }
+        candidates = [...pool].filter((item) => item.q !== askedQuestions[askedQuestions.length - 1]);
+      }
+
+      // If remediating a missed concept, prioritize matching concept first
+      if (missedConcept) {
+        const conceptMatches = candidates.filter((item) => item.concept === missedConcept);
+        if (conceptMatches.length > 0) {
+          conceptMatches.sort((a, b) => Math.abs(a.level - targetLevel) - Math.abs(b.level - targetLevel));
+          return conceptMatches[0];
+        }
+      }
+
+      // Otherwise pick closest difficulty level
+      candidates.sort((a, b) => Math.abs(a.level - targetLevel) - Math.abs(b.level - targetLevel));
+      const chosen = candidates[0];
+      if (askedQuestions.includes(chosen.q)) {
+        return {
+          ...chosen,
+          q: `${chosen.q} [Variant #${askedQuestions.length + 1}]`
+        };
+      }
+      return chosen;
+    }
+
+    /**
+     * SCREEN 3: ADAPTIVE QUIZ FLOW (INFINITE MODE)
+     */
+    function startQuizSession({ subjectId, subjectName, customTopic, focusConcept }) {
+      const startLevel = profile.rating >= 1300 ? 3 : 2;
+      quizState = {
+        subjectId,
+        subjectName,
+        customTopic,
+        focusConcept,
+        startRating: profile.rating,
+        rating: profile.rating,
+        level: startLevel,
+        questionNum: 1,
+        selected: null,
+        startTime: Date.now(),
+        currentQ: null,
+        askedQuestions: [],
+        weakConcepts: focusConcept ? [focusConcept] : [],
+        history: []
+      };
+
+      quizState.currentQ = generateAdaptiveQuestion({
+        subjectId,
+        customTopic,
+        targetLevel: startLevel,
+        missedConcept: focusConcept,
+        askedQuestions: []
+      });
+      quizState.askedQuestions.push(quizState.currentQ.q);
+
+      navigateTo('quiz');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizState.currentQ;
+      quizState.selected = null;
+      quizState.startTime = Date.now();
+
+      document.getElementById('quiz-subject-pill').textContent = quizState.subjectName;
+      document.getElementById('quiz-counter').textContent = `Question #${quizState.questionNum} • Infinite Mode`;
+      document.getElementById('quiz-level-badge').textContent = `Level ${quizState.level}/4`;
+      document.getElementById('quiz-elo-badge').textContent = `⚡ ${quizState.rating}`;
+
+      // Momentum bar reflects current adaptive mastery level (25% -> 100%)
+      const pct = Math.min(100, quizState.level * 25);
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('quiz-concept-tag').textContent = q.concept.toUpperCase();
+      document.getElementById('quiz-question-text').textContent = q.q;
+      document.getElementById('quiz-tutor-drawer').classList.add('hidden');
+
+      // Reset AI Shubh greeting for the new question
+      initShubhForCurrentQuestion();
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectQuizOption(idx);
+        btn.className = 'quiz-opt-btn w-full p-4 rounded-2xl border text-left flex items-center gap-3.5 active:scale-[0.99] transition-all cursor-pointer';
+        btn.style.backgroundColor = 'var(--bg-muted)';
+        btn.style.borderColor = 'var(--border-color)';
+        btn.style.color = 'var(--text-primary)';
+
+        btn.innerHTML = `
+          <span class="opt-letter w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0"
+            style="background-color: var(--bg-surface); color: var(--primary);">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-[15px] font-bold leading-snug flex-1">${optText}</span>
+        `;
+        optionsEl.appendChild(btn);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectQuizOption(idx) {
+      if (quizState.selected !== null) return;
+      quizState.selected = idx;
+
+      const q = quizState.currentQ;
+      const isCorrect = idx === q.answer;
+      const elapsedSec = (Date.now() - quizState.startTime) / 1000;
+
+      // Update Elo rating
+      let delta = 0;
+      if (isCorrect) {
+        delta = elapsedSec < 8 ? 35 : 20;
+        quizState.rating += delta;
+      } else {
+        delta = -25;
+        quizState.rating = Math.max(800, quizState.rating + delta);
+        if (!quizState.weakConcepts.includes(q.concept)) {
+          quizState.weakConcepts.push(q.concept);
+        }
+      }
+
+      // Record history item
+      quizState.history.push({
+        concept: q.concept,
+        level: quizState.level,
+        correct: isCorrect
+      });
+
+      // Style option buttons
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+      buttons.forEach((btn, bIdx) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer', 'active:scale-[0.98]');
+        const badge = btn.querySelector('.opt-letter');
+
+        if (bIdx === q.answer) {
+          btn.style.backgroundColor = '#16A34A';
+          btn.style.borderColor = '#16A34A';
+          btn.style.color = '#FFFFFF';
+          badge.style.backgroundColor = 'rgba(255,255,255,0.22)';
+          badge.style.color = '#FFFFFF';
+          badge.textContent = '✓';
+        } else if (bIdx === idx && !isCorrect) {
+          btn.style.backgroundColor = '#DC2626';
+          btn.style.borderColor = '#DC2626';
+          btn.style.color = '#FFFFFF';
+          badge.style.backgroundColor = 'rgba(255,255,255,0.22)';
+          badge.style.color = '#FFFFFF';
+          badge.textContent = '✕';
+        } else {
+          btn.style.opacity = '0.55';
+        }
+      });
+
+      // Update Elo badge immediately
+      document.getElementById('quiz-elo-badge').textContent = `⚡ ${quizState.rating}`;
+
+      // Reveal AI Tutor Drawer
+      const drawer = document.getElementById('quiz-tutor-drawer');
+      const headerText = document.getElementById('tutor-header-text');
+      const deltaPill = document.getElementById('tutor-delta-pill');
+      const tipText = document.getElementById('tutor-tip-text');
+      const nextBtnLabel = document.getElementById('quiz-next-btn-label');
+
+      if (isCorrect) {
+        headerText.textContent =
+          quizState.level < 4
+            ? '✓ Strong grasp — increasing challenge'
+            : '✓ Max mastery — sustaining peak tier';
+        deltaPill.textContent = `+${delta} pts${elapsedSec < 8 ? ' ⚡' : ''}`;
+        deltaPill.className = 'animate-delta text-[11px] font-black px-2 py-0.5 rounded-md bg-emerald-600 text-white shrink-0';
+      } else {
+        headerText.textContent = '✕ Concept gap — adapting next question';
+        deltaPill.textContent = `${delta} pts`;
+        deltaPill.className = 'animate-delta text-[11px] font-black px-2 py-0.5 rounded-md bg-rose-600 text-white shrink-0';
+      }
+
+      tipText.textContent = q.tip;
+      nextBtnLabel.textContent = 'Next Adaptive Question →';
+
+      drawer.classList.remove('hidden');
+      setTimeout(() => {
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    }
+
+    function finishInfiniteSession() {
+      if (quizState.history.length === 0) {
+        navigateTo('home');
+        return;
+      }
+
+      const ratingDelta = quizState.rating - quizState.startRating;
+
+      // Persist updated profile
+      profile.rating = quizState.rating;
+      if (profile.subjectMastery[quizState.subjectId] !== undefined) {
+        const correctCount = quizState.history.filter((h) => h.correct).length;
+        const gain = Math.max(2, Math.round((correctCount / quizState.history.length) * 8));
+        profile.subjectMastery[quizState.subjectId] = Math.min(
+          100,
+          profile.subjectMastery[quizState.subjectId] + gain
+        );
+      }
+      saveProfile();
+
+      renderMasteryReport(ratingDelta);
+      navigateTo('report');
+    }
+
+    function nextQuizStep() {
+      const wasCorrect = quizState.selected === quizState.currentQ.answer;
+
+      // Adaptive difficulty step (infinite progression)
+      const nextLevel = wasCorrect
+        ? Math.min(4, quizState.level + 1)
+        : Math.max(1, quizState.level - 1);
+      const remediateConcept = !wasCorrect ? quizState.currentQ.concept : null;
+
+      quizState.level = nextLevel;
+      quizState.questionNum += 1;
+      quizState.currentQ = generateAdaptiveQuestion({
+        subjectId: quizState.subjectId,
+        customTopic: quizState.customTopic,
+        targetLevel: nextLevel,
+        missedConcept: remediateConcept,
+        askedQuestions: quizState.askedQuestions
+      });
+      quizState.askedQuestions.push(quizState.currentQ.q);
+
+      renderQuizQuestion();
+    }
+
+    /**
+     * SCREEN 4: FINAL STUDENT RESULT CARD & MASTERY REPORT
+     */
+    function renderMasteryReport(ratingDelta) {
+      const studentName = getStudentName();
+      const total = quizState.history.length;
+      const correctCount = quizState.history.filter((h) => h.correct).length;
+      const accuracy = Math.round((correctCount / total) * 100);
+      const peakLevel = quizState.history.reduce((maxLv, item) => Math.max(maxLv, item.level), 1);
+
+      // Compute Letter Grade & Standing
+      let gradeText = 'C • Developing';
+      if (accuracy >= 90) gradeText = 'A+ • Master';
+      else if (accuracy >= 80) gradeText = 'A • Proficient';
+      else if (accuracy >= 65) gradeText = 'B • Solid';
+      else if (accuracy >= 50) gradeText = 'C • Developing';
+      else gradeText = 'D • Needs Review';
+
+      document.getElementById('report-student-name').textContent = `${studentName}'s Result`;
+      document.getElementById('report-title').textContent = `${quizState.subjectName} • ${total} Question${total === 1 ? '' : 's'} Completed`;
+      document.getElementById('report-grade-text').textContent = gradeText;
+      document.getElementById('report-score-fraction').textContent = `${correctCount} / ${total}`;
+      document.getElementById('report-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('report-peak-level').textContent = `Lv ${peakLevel}/4`;
+
+      const deltaEl = document.getElementById('report-delta');
+      deltaEl.textContent = ratingDelta >= 0 ? `+${ratingDelta}` : `${ratingDelta}`;
+      deltaEl.className = `text-2xl sm:text-3xl font-black ${ratingDelta >= 0 ? 'text-emerald-600' : 'text-rose-500'}`;
+
+      document.getElementById('report-final-rating').textContent = `Elo (${quizState.rating})`;
+
+      // Personalized AI Shubh Verdict
+      const verdictEl = document.getElementById('report-shubh-verdict');
+      if (accuracy >= 80) {
+        verdictEl.textContent = `Outstanding performance, ${studentName}! You scored ${correctCount}/${total} (${accuracy}%) and climbed to Level ${peakLevel} with an updated rating of ${quizState.rating}.`;
+      } else if (quizState.weakConcepts.length > 0) {
+        verdictEl.textContent = `Good effort, ${studentName}! You answered ${correctCount} out of ${total} correctly. Focusing on ${quizState.weakConcepts.join(', ')} next will boost your accuracy rapidly.`;
+      } else {
+        verdictEl.textContent = `Solid session, ${studentName}! You scored ${correctCount}/${total} (${accuracy}%) and reached Level ${peakLevel}. Keep practicing to climb higher!`;
+      }
+
+      // Trajectory list
+      const trajEl = document.getElementById('report-trajectory');
+      trajEl.innerHTML = '';
+      quizState.history.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between py-2 border-b last:border-b-0 text-xs';
+        row.style.borderColor = 'var(--border-color)';
+        row.innerHTML = `
+          <span class="font-bold truncate pr-2" style="color: var(--text-primary);">
+            Q${i + 1}: ${item.concept} <span class="opacity-70">(Lv ${item.level})</span>
+          </span>
+          <span class="font-black shrink-0 ${item.correct ? 'text-emerald-600' : 'text-rose-500'}">
+            ${item.correct ? 'PASS' : 'MISS'}
+          </span>
+        `;
+        trajEl.appendChild(row);
+      });
+
+      // Weak concepts remediation card
+      const weakCard = document.getElementById('report-weak-card');
+      if (quizState.weakConcepts.length > 0) {
+        weakCard.classList.remove('hidden');
+        document.getElementById('report-weak-list').textContent = quizState.weakConcepts.join(' • ');
+      } else {
+        weakCard.classList.add('hidden');
+      }
+    }
+
+    function drillWeakConcepts() {
+      const targetConcept = quizState.weakConcepts[0] || null;
+      startQuizSession({
+        subjectId: quizState.subjectId,
+        subjectName: targetConcept ? `${targetConcept} Drill` : quizState.subjectName,
+        customTopic: quizState.customTopic,
+        focusConcept: targetConcept
+      });
+    }
+
+    /**
+     * ===================================================================
+     * AI SHUBH — IN-QUIZ DOUBT SOLVER & OPTIONAL GEMINI API ENGINE
+     * ===================================================================
+     */
+    function openApiModal() {
+      document.getElementById('gemini-key-input').value = geminiApiKey;
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function saveGeminiKey() {
+      const val = document.getElementById('gemini-key-input').value.trim();
+      geminiApiKey = val;
+      if (val) {
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      } else {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+      }
+      updateApiBadgeStatus();
+      closeApiModal();
+    }
+
+    function clearGeminiKey() {
+      geminiApiKey = '';
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      document.getElementById('gemini-key-input').value = '';
+      updateApiBadgeStatus();
+      closeApiModal();
+    }
+
+    function updateApiBadgeStatus() {
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      const caption = document.getElementById('shubh-mode-caption');
+      if (geminiApiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'AI Shubh • Gemini Live';
+        if (caption) caption.textContent = 'Powered by Gemini 2.5 Flash • Live Doubt Solver';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-500';
+        label.textContent = 'AI Shubh';
+        if (caption) caption.textContent = 'Instant Step-by-Step Tutor • Ask any doubt';
+      }
+    }
+
+    function toggleShubhDrawer() {
+      const panel = document.getElementById('shubh-panel');
+      shubhOpenMobile = !shubhOpenMobile;
+      if (shubhOpenMobile) {
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function initShubhForCurrentQuestion() {
+      const q = quizState.currentQ;
+      const box = document.getElementById('shubh-messages');
+      if (!box || !q) return;
+
+      const studentName = getStudentName();
+      box.innerHTML = '';
+      appendShubhMessage(
+        'shubh',
+        `Hi **${studentName}**! I'm **AI Shubh**. Stuck on **${q.concept}** (Level ${quizState.level})? Ask me for a hint, formula explanation, or step-by-step walkthrough anytime!`
+      );
+    }
+
+    function clearShubhChat() {
+      initShubhForCurrentQuestion();
+    }
+
+    function formatShubhMarkdown(text) {
+      // Escape HTML first, then render bold **text** and line breaks safely
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    function appendShubhMessage(sender, text, isTyping = false) {
+      const box = document.getElementById('shubh-messages');
+      const wrapper = document.createElement('div');
+
+      if (sender === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm text-white font-semibold shadow-2xs"
+            style="background-color: var(--primary);">
+            ${formatShubhMarkdown(text)}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-2';
+        if (isTyping) wrapper.id = 'shubh-typing-indicator';
+        wrapper.innerHTML = `
+          <div class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black text-white shrink-0 mt-0.5"
+            style="background-color: var(--primary);">
+            S
+          </div>
+          <div class="flex-1 px-3.5 py-2.5 rounded-2xl rounded-tl-sm border font-medium"
+            style="background-color: var(--bg-muted); border-color: var(--border-color); color: var(--text-primary);">
+            ${formatShubhMarkdown(text)}
+          </div>
+        `;
+      }
+
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askShubhPreset(promptText) {
+      const panel = document.getElementById('shubh-panel');
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        shubhOpenMobile = true;
+      }
+      processShubhQuery(promptText);
+    }
+
+    function handleShubhSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('shubh-input');
+      const query = inputEl.value.trim();
+      if (!query) return;
+      inputEl.value = '';
+      processShubhQuery(query);
+    }
+
+    async function processShubhQuery(userQuery) {
+      appendShubhMessage('user', userQuery);
+      appendShubhMessage('shubh', 'AI Shubh is analyzing the question...', true);
+
+      const sendBtn = document.getElementById('shubh-send-btn');
+      sendBtn.disabled = true;
+
+      let replyText = '';
+      try {
+        if (geminiApiKey) {
+          replyText = await fetchGeminiShubhReply(userQuery);
+        } else {
+          await new Promise((r) => setTimeout(r, 320));
+          replyText = buildLocalShubhReply(userQuery);
+        }
+      } catch (err) {
+        replyText = buildLocalShubhReply(userQuery);
+      } finally {
+        const typingEl = document.getElementById('shubh-typing-indicator');
+        if (typingEl) typingEl.remove();
+        sendBtn.disabled = false;
+      }
+
+      appendShubhMessage('shubh', replyText);
+    }
+
+    async function fetchGeminiShubhReply(userQuery) {
+      const q = quizState.currentQ;
+      const letters = ['A', 'B', 'C', 'D'];
+      const formattedOptions = q.options.map((o, i) => `${letters[i]}) ${o}`).join('\n');
+      const userAnswered = quizState.selected !== null;
+
+      const systemContext = `You are "AI Shubh", an encouraging, crystal-clear student quiz tutor inside the AdaptiQ app.
+Current Question Context:
+- Subject: ${quizState.subjectName}
+- Sub-topic Concept: ${q.concept} (Difficulty Level ${quizState.level}/4)
+- Question: ${q.q}
+- Options:
+${formattedOptions}
+- Correct Option: ${letters[q.answer]}) ${q.options[q.answer]}
+- Reference Explanation: ${q.tip}
+- Student Status: ${userAnswered ? `Already answered (${quizState.selected === q.answer ? 'Correct' : 'Incorrect'})` : 'Has NOT submitted an answer yet'}
+
+Instructions:
+- Answer the student's specific query concisely (3-6 lines max) with clear formatting (**bold** key terms).
+- If the student asks for a "hint" and hasn't answered yet, guide their thinking without directly naming the final option letter.
+- If the student asks for the step-by-step solution or explanation, walk through the logic clearly.`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: `${systemContext}\n\nStudent Query: "${userQuery}"` }]
+            }
+          ]
+        })
+      });
+
+      if (!res.ok) throw new Error('Gemini API error');
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Empty response');
+      return text.trim();
+    }
+
+    function buildLocalShubhReply(userQuery) {
+      const q = quizState.currentQ;
+      const query = userQuery.toLowerCase();
+      const letters = ['A', 'B', 'C', 'D'];
+      const correctLetter = letters[q.answer];
+      const correctText = q.options[q.answer];
+      const otherOptions = q.options
+        .map((opt, idx) => ({ letter: letters[idx], opt, idx }))
+        .filter((item) => item.idx !== q.answer);
+
+      // Intent 1: Hint without spoiling the exact answer
+      if (query.includes('hint') || query.includes('clue') || query.includes('start')) {
+        const strippedTip = q.tip.split('.')[0];
+        return `**Hint for ${q.concept}:**\n1. Focus on what the question is actually solving for.\n2. Key first step: ${strippedTip}.\n3. Try applying that rule before checking the 4 choices—you've got this!`;
+      }
+
+      // Intent 2: Explain the underlying formula / concept
+      if (query.includes('formula') || query.includes('concept') || query.includes('theory') || query.includes('what is')) {
+        return `**Concept Breakdown (${q.concept} — Level ${quizState.level}):**\n• **Core Principle:** ${q.tip}\n• **How to spot it:** Whenever you see a Level ${quizState.level} problem on **${q.concept}**, isolate the key relationship first and check units/signs carefully.`;
+      }
+
+      // Intent 3: Eliminate wrong options
+      if (query.includes('other') || query.includes('wrong') || query.includes('eliminate') || query.includes('why not')) {
+        const distractors = otherOptions.map((d) => `**${d.letter}** (${d.opt})`).join(', ');
+        return `**Option Elimination Guide:**\n• Distractors like ${distractors} usually result from skipping a sign, inverting a ratio, or stopping one step early.\n• Following the full rule (${q.tip}) leads cleanly to **${correctLetter}) ${correctText}**.`;
+      }
+
+      // Intent 4: Direct step-by-step walkthrough / general doubt
+      return `**AI Shubh Step-by-Step Solution:**\n1. **Identify Concept:** This is a Level ${quizState.level} **${q.concept}** problem.\n2. **Apply Method:** ${q.tip}\n3. **Final Answer:** Therefore, option **${correctLetter}) ${correctText}** is correct.\n\nHave a follow-up question on any step? Just ask!`;
+    }
+
+    /**
+     * INITIALIZE APP ON LOAD
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateApiBadgeStatus();
+      renderHome();
+
+      // Prompt for student's name immediately on first launch
+      if (!profile.name || !profile.name.trim()) {
+        openNameModal(true);
+      }
+    });
+  </script>
+</body>
+</html>
